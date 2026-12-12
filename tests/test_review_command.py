@@ -165,13 +165,13 @@ def test_resume_review_sends_private_result():
     interaction.response.defer = AsyncMock()
     interaction.followup.send = AsyncMock()
 
-def fake_review(selected_job, resume_text):
-    assert selected_job is job
-    assert resume_text == "I built Python projects"
-    return {
-        "matches": ["Python"],
-        "not_found": ["SQL"],
-        "suggestions": ["Show a project", "Add relevant experience"],
+    def fake_review(selected_job, resume_text):
+        assert selected_job is job
+        assert resume_text == "I built Python projects"
+        return {
+            "matches": ["Python"],
+            "not_found": ["SQL"],
+            "suggestions": ["Show a project", "Add relevant experience"],
         }
 
     asyncio.run(handle_resume_review(

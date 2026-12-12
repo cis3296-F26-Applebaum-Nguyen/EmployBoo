@@ -47,13 +47,17 @@ def create_bot(parse_fn, search_fn, save_fn, review_fn,save_history_fn=None,hist
     @app_commands.describe(
         number="The job number from your last /search list",
         resume_text="Paste your resume text",
+        resume_pdf="Or upload your resume as a PDF",
     )
     async def resume_review(
         interaction: discord.Interaction,
         number: int,
-        resume_text: str,
+        resume_text: str | None = None,
+        resume_pdf: discord.Attachment | None = None,
     ):
-        await handle_resume_review(interaction, number, resume_text)
+        await handle_resume_review(
+            interaction, number, resume_text, resume_pdf=resume_pdf
+        )
 
     @bot.tree.command(
         name="history",

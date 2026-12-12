@@ -4,7 +4,8 @@ import logging
 from asyncio import to_thread
 from collections.abc import Callable
 
-from discord.errors import NotFound
+from discord.errors import HTTPException, NotFound
+from ..core.resume_pdf import extract_resume_text
 from ..core.resume_review import review_resume
 
 from ..core.job_search import JobSearchError, search_jobs_async
@@ -235,12 +236,17 @@ async def handle_review(
 async def handle_resume_review(
     interaction,
     number: int,
-    resume_text: str,
+    resume_text: str | None,
     review_fn=review_resume,
+    resume_pdf=None,
 ) -> None:
-    if not resume_text.strip():
+    has_text = bool(resume_text and resume_text.strip())
+    has_pdf = resume_pdf is not None
+
+    if has_text == has_pdf:
         await interaction.response.send_message(
-            "Please provide your resume text.", ephemeral=True
+            "Provide either resume text or one PDF, not both.",
+            ephemeral=True,
         )
         return
 
@@ -258,6 +264,31 @@ async def handle_resume_review(
             f"Pick a job number from 1 to {error.total}.", ephemeral=True
         )
         return
+    if resume_pdf is not None:
+        if not resume_pdf.filename.lower().endswith(".pdf"):
+            await interaction.followup.send(
+                "Please upload a PDF resume.", ephemeral=True
+            )
+            return
+
+        if resume_pdf.size > 2 * 1024 * 1024:
+            await interaction.followup.send(
+                "The PDF must be 2 MB or smaller.", ephemeral=True
+            )
+            return
+
+        try:
+            pdf_bytes = await resume_pdf.read()
+            resume_text = await to_thread(extract_resume_text, pdf_bytes)
+        except HTTPException:
+            await interaction.followup.send(
+                "I couldn't download that PDF. Please upload it again.",
+                ephemeral=True,
+            )
+            return
+        except ValueError as error:
+            await interaction.followup.send(str(error), ephemeral=True)
+            return
 
     try:
         result = await to_thread(review_fn, job, resume_text)

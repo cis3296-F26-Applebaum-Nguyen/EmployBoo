@@ -36,9 +36,9 @@ The bot is activated via a slash command: /search where it then prompts the user
 
 ## Commands
 - `/search <query>` — search job boards using a plain-English request.
-  Results are paged 15 at a time, and the dropdown can request an AI review.
-- `/review <number>` — get an AI review of a job from your latest search.
-- `/resume_review <number> <resume text>` — compare your resume to a saved job. The reply is private.
+  Results are paged 15 at a time, and the dropdown can request AI info on a job.
+- `/info <number>` — get AI info on a job from your latest search.
+- `/review <number> <resume text>` — review your resume against a saved job. The reply is private.
 - `/history` — browse your last 5 searches and reopen their results.
 - `/help` — show the command list privately.
 

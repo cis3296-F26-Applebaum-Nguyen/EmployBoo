@@ -93,7 +93,7 @@ def test_long_review_is_truncated_to_discord_limit():
     assert len(message) <= 2000
 
 
-# --- /search saves results so /review can find them ---
+# --- /search saves results so /info can find them ---
 
 def test_search_then_review_finds_saved_job():
     search_interaction = MagicMock()
@@ -165,13 +165,13 @@ def test_resume_review_sends_private_result():
     interaction.response.defer = AsyncMock()
     interaction.followup.send = AsyncMock()
 
-def fake_review(selected_job, resume_text):
-    assert selected_job is job
-    assert resume_text == "I built Python projects"
-    return {
-        "matches": ["Python"],
-        "not_found": ["SQL"],
-        "suggestions": ["Show a project", "Add relevant experience"],
+    def fake_review(selected_job, resume_text):
+        assert selected_job is job
+        assert resume_text == "I built Python projects"
+        return {
+            "matches": ["Python"],
+            "not_found": ["SQL"],
+            "suggestions": ["Show a project", "Add relevant experience"],
         }
 
     asyncio.run(handle_resume_review(
@@ -212,4 +212,40 @@ def test_resume_review_invalid_job_number():
 
     message = interaction.followup.send.await_args.args[0]
     assert "1 to 1" in message
+    assert interaction.followup.send.await_args.kwargs["ephemeral"] is True
+
+def test_resume_review_accepts_pdf(monkeypatch):
+    job = JobPosting(title="Developer", company="Acme")
+    save_results(42, [job])
+
+    interaction = MagicMock()
+    interaction.user.id = 42
+    interaction.response.defer = AsyncMock()
+    interaction.followup.send = AsyncMock()
+
+    pdf = MagicMock()
+    pdf.filename = "resume.pdf"
+    pdf.size = 100
+    pdf.read = AsyncMock(return_value=b"fake PDF bytes")
+
+    monkeypatch.setattr(
+        "src.bot.commands.extract_resume_text",
+        lambda data: "I built Python projects",
+    )
+
+    def fake_review(selected_job, resume_text):
+        assert selected_job is job
+        assert resume_text == "I built Python projects"
+        return {
+            "matches": ["Python"],
+            "not_found": [],
+            "suggestions": ["Show a project", "Add relevant experience"],
+        }
+
+    asyncio.run(handle_resume_review(
+        interaction, 1, None, fake_review, resume_pdf=pdf
+    ))
+
+    pdf.read.assert_awaited_once()
+    interaction.response.defer.assert_awaited_once_with(ephemeral=True)
     assert interaction.followup.send.await_args.kwargs["ephemeral"] is True

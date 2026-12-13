@@ -4,7 +4,13 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from .commands import handle_review, handle_search, handle_history,handle_resume_review
+from .commands import (
+    handle_help,
+    handle_history,
+    handle_resume_review,
+    handle_review,
+    handle_search,
+)
 
 
 def create_bot(parse_fn, search_fn, save_fn, review_fn,save_history_fn=None,history_getter=None,history_jobs_getter=None,historical_candidates_getter=None,history_match_fn=None) -> commands.Bot:
@@ -30,9 +36,9 @@ def create_bot(parse_fn, search_fn, save_fn, review_fn,save_history_fn=None,hist
             review_fn=review_fn,
         )
 
-    @bot.tree.command(name="review", description="Get an AI review of a job from your last search")
+    @bot.tree.command(name="info", description="Get AI info on a job from your last search")
     @app_commands.describe(number="The job number from your last /search list")
-    async def review(interaction: discord.Interaction, number: int):
+    async def info(interaction: discord.Interaction, number: int):
         try:
             await handle_review(interaction, number, review_fn)
         except discord.NotFound as error:
@@ -41,19 +47,23 @@ def create_bot(parse_fn, search_fn, save_fn, review_fn,save_history_fn=None,hist
             raise
 
     @bot.tree.command(
-        name="resume_review",
-        description="Compare your resume with a job from your last search",
+        name="review",
+        description="Review your resume against a job from your last search",
     )
     @app_commands.describe(
         number="The job number from your last /search list",
         resume_text="Paste your resume text",
+        resume_pdf="Or upload your resume as a PDF",
     )
-    async def resume_review(
+    async def review(
         interaction: discord.Interaction,
         number: int,
-        resume_text: str,
+        resume_text: str | None = None,
+        resume_pdf: discord.Attachment | None = None,
     ):
-        await handle_resume_review(interaction, number, resume_text)
+        await handle_resume_review(
+            interaction, number, resume_text, resume_pdf=resume_pdf
+        )
 
     @bot.tree.command(
         name="history",
@@ -66,6 +76,14 @@ def create_bot(parse_fn, search_fn, save_fn, review_fn,save_history_fn=None,hist
             history_jobs_getter=history_jobs_getter,
             save_fn=save_fn,
         )
+
+    @bot.tree.command(
+        name="help",
+        description="Show all commands and how to use them",
+    )
+    async def help_command(interaction: discord.Interaction):
+        await handle_help(interaction)
+
     async def setup_hook():
         synced = await bot.tree.sync()
         print(f"Globally synced {len(synced)} command(s)")

@@ -4,7 +4,8 @@ import logging
 from asyncio import to_thread
 from collections.abc import Callable
 
-from discord.errors import NotFound
+from discord.errors import HTTPException, NotFound
+from ..core.resume_pdf import extract_resume_text
 from ..core.resume_review import review_resume
 
 from ..core.job_search import JobSearchError, search_jobs_async
@@ -17,7 +18,14 @@ from ..core.result_store import (
     get_job,
 )
 from .formatting import DISCORD_MESSAGE_LIMIT, format_job_review, split_message
-from .views import JobListView, SearchHistoryView, HistoricalMatchView, thumbnail_file
+from .help_content import format_help_text
+from .views import (
+    HelpView,
+    JobListView,
+    SearchHistoryView,
+    HistoricalMatchView,
+    thumbnail_file,
+)
 
 
 def fake_review(job: JobPosting) -> JobReview:
@@ -35,7 +43,7 @@ def build_review_message(
     try:
         job = get_job(user_id, number)
     except NoSearchResultsError:
-        return "You haven't searched yet. Use /search first, then /review <number>."
+        return "You haven't searched yet. Use /search first, then /info <number>."
     except InvalidJobNumberError as error:
         return f"Job {error.number} isn't in your list. Pick a number from 1 to {error.total}."
 
@@ -47,6 +55,15 @@ def build_review_message(
     if len(message) > DISCORD_MESSAGE_LIMIT:
         message = split_message(message)[0]
     return message
+
+async def handle_help(interaction) -> None:
+    """Show the command list privately without touching any other state."""
+    await interaction.response.send_message(
+        view=HelpView(format_help_text()),
+        file=thumbnail_file(),
+        ephemeral=True,
+    )
+
 
 async def handle_search(
     interaction,
@@ -235,12 +252,17 @@ async def handle_review(
 async def handle_resume_review(
     interaction,
     number: int,
-    resume_text: str,
+    resume_text: str | None,
     review_fn=review_resume,
+    resume_pdf=None,
 ) -> None:
-    if not resume_text.strip():
+    has_text = bool(resume_text and resume_text.strip())
+    has_pdf = resume_pdf is not None
+
+    if has_text == has_pdf:
         await interaction.response.send_message(
-            "Please provide your resume text.", ephemeral=True
+            "Provide either resume text or one PDF, not both.",
+            ephemeral=True,
         )
         return
 
@@ -258,6 +280,31 @@ async def handle_resume_review(
             f"Pick a job number from 1 to {error.total}.", ephemeral=True
         )
         return
+    if resume_pdf is not None:
+        if not resume_pdf.filename.lower().endswith(".pdf"):
+            await interaction.followup.send(
+                "Please upload a PDF resume.", ephemeral=True
+            )
+            return
+
+        if resume_pdf.size > 2 * 1024 * 1024:
+            await interaction.followup.send(
+                "The PDF must be 2 MB or smaller.", ephemeral=True
+            )
+            return
+
+        try:
+            pdf_bytes = await resume_pdf.read()
+            resume_text = await to_thread(extract_resume_text, pdf_bytes)
+        except HTTPException:
+            await interaction.followup.send(
+                "I couldn't download that PDF. Please upload it again.",
+                ephemeral=True,
+            )
+            return
+        except ValueError as error:
+            await interaction.followup.send(str(error), ephemeral=True)
+            return
 
     try:
         result = await to_thread(review_fn, job, resume_text)

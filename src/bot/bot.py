@@ -4,7 +4,13 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from .commands import handle_review, handle_search, handle_history,handle_resume_review
+from .commands import (
+    handle_help,
+    handle_history,
+    handle_resume_review,
+    handle_review,
+    handle_search,
+)
 
 
 def create_bot(parse_fn, search_fn, save_fn, review_fn,save_history_fn=None,history_getter=None,history_jobs_getter=None,historical_candidates_getter=None,history_match_fn=None) -> commands.Bot:
@@ -70,6 +76,14 @@ def create_bot(parse_fn, search_fn, save_fn, review_fn,save_history_fn=None,hist
             history_jobs_getter=history_jobs_getter,
             save_fn=save_fn,
         )
+
+    @bot.tree.command(
+        name="help",
+        description="Show all commands and how to use them",
+    )
+    async def help_command(interaction: discord.Interaction):
+        await handle_help(interaction)
+
     async def setup_hook():
         synced = await bot.tree.sync()
         print(f"Globally synced {len(synced)} command(s)")

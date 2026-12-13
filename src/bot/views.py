@@ -10,6 +10,7 @@ import discord
 
 from ..core.models import JobPosting, JobReview
 from .formatting import format_job_line, format_job_review, shorten, split_message
+from .help_content import HELP_HEADER
 
 JOBS_PER_PAGE = 15
 ACCENT_COLOR = discord.Color.blurple()
@@ -18,8 +19,23 @@ THUMBNAIL_PATH = Path(__file__).parent / "assets" / "thumbnail.png"
 
 def thumbnail_file() -> discord.File:
     # The card's thumbnail points at "attachment://thumbnail.png", so every
-    # message that sends a JobListView must attach this file.
+    # message that sends a card must attach this file.
     return discord.File(THUMBNAIL_PATH, filename=THUMBNAIL_PATH.name)
+
+
+class HelpView(discord.ui.LayoutView):
+    """A static help card in the same style as the job results card."""
+
+    def __init__(self, body: str):
+        super().__init__(timeout=None)
+        container = discord.ui.Container(accent_color=ACCENT_COLOR)
+        container.add_item(discord.ui.Section(
+            discord.ui.TextDisplay(HELP_HEADER),
+            accessory=discord.ui.Thumbnail(f"attachment://{THUMBNAIL_PATH.name}"),
+        ))
+        container.add_item(discord.ui.Separator())
+        container.add_item(discord.ui.TextDisplay(body))
+        self.add_item(container)
 
 
 class JobListView(discord.ui.LayoutView):

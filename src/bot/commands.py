@@ -18,7 +18,14 @@ from ..core.result_store import (
     get_job,
 )
 from .formatting import DISCORD_MESSAGE_LIMIT, format_job_review, split_message
-from .views import JobListView, SearchHistoryView, HistoricalMatchView, thumbnail_file
+from .help_content import format_help_text
+from .views import (
+    HelpView,
+    JobListView,
+    SearchHistoryView,
+    HistoricalMatchView,
+    thumbnail_file,
+)
 
 
 def fake_review(job: JobPosting) -> JobReview:
@@ -48,6 +55,15 @@ def build_review_message(
     if len(message) > DISCORD_MESSAGE_LIMIT:
         message = split_message(message)[0]
     return message
+
+async def handle_help(interaction) -> None:
+    """Show the command list privately without touching any other state."""
+    await interaction.response.send_message(
+        view=HelpView(format_help_text()),
+        file=thumbnail_file(),
+        ephemeral=True,
+    )
+
 
 async def handle_search(
     interaction,

@@ -65,7 +65,7 @@ sidebar_label: Use-Case Descriptions
 
 **Outcome: Bot informs user their history is empty, as they have made no searches**
 
-## Use Case: AI Job Review
+## Use Case: AI Job Info
 
 **Actor: Discord User**
 
@@ -74,7 +74,7 @@ sidebar_label: Use-Case Descriptions
 **Preconditions: Bot installed and online; user has run /search and received numbered job listings**
 
 ### Main Flow
-1. User performs /review and enters a job number
+1. User performs /info and enters a job number
 2. Bot retrieves that job from the user's latest search results
 3. AI reviews the job posting
 4. Bot shows a summary, skills, cover letter requirement, and tips
@@ -96,14 +96,14 @@ sidebar_label: Use-Case Descriptions
 **Preconditions: Bot installed and online; user has run /search and received numbered job listings**
 
 ### Main Flow 
-1. User performs /resume_review
+1. User performs /review
 2. User enters a job number and pastes resume text
 3. Bot compares the resume with the selected job
 
 **Outcome: Bot privately shows matching qualifications, job requirements not found in the resume, and two suggestions**
 
 ### Alternative Flow I (PDF Upload)
-1. User performs /resume_review
+1. User performs /review
 2. User enters a job number and uploads a PDF instead of pasting text
 3. Bot extracts the PDF text and compares it with the selected job
 **Outcome: Bot privately returns the same review**

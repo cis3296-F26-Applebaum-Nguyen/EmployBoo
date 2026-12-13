@@ -119,7 +119,7 @@ class JobListView(discord.ui.LayoutView):
         container.add_item(discord.ui.ActionRow(prev_button, page_label, next_button))
 
         picker = discord.ui.Select(
-            placeholder="Pick a job for an AI review...",
+            placeholder="Pick a job for AI info...",
             options=[
                 discord.SelectOption(
                     label=shorten(f"{start + offset + 1}. {job.title}", 100),
@@ -164,7 +164,7 @@ class JobListView(discord.ui.LayoutView):
         except Exception as error:
             logging.getLogger(__name__).exception("Review from picker failed.")
             message = f"I couldn't complete that review: {error}"
-        header = f"**AI review for job {index + 1}: {job.title} — {job.company}**\n"
+        header = f"**AI info for job {index + 1}: {job.title} — {job.company}**\n"
         for piece in split_message(header + message):
             await interaction.followup.send(piece)
 

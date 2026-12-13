@@ -30,9 +30,9 @@ def create_bot(parse_fn, search_fn, save_fn, review_fn,save_history_fn=None,hist
             review_fn=review_fn,
         )
 
-    @bot.tree.command(name="review", description="Get an AI review of a job from your last search")
+    @bot.tree.command(name="info", description="Get AI info on a job from your last search")
     @app_commands.describe(number="The job number from your last /search list")
-    async def review(interaction: discord.Interaction, number: int):
+    async def info(interaction: discord.Interaction, number: int):
         try:
             await handle_review(interaction, number, review_fn)
         except discord.NotFound as error:
@@ -41,15 +41,15 @@ def create_bot(parse_fn, search_fn, save_fn, review_fn,save_history_fn=None,hist
             raise
 
     @bot.tree.command(
-        name="resume_review",
-        description="Compare your resume with a job from your last search",
+        name="review",
+        description="Review your resume against a job from your last search",
     )
     @app_commands.describe(
         number="The job number from your last /search list",
         resume_text="Paste your resume text",
         resume_pdf="Or upload your resume as a PDF",
     )
-    async def resume_review(
+    async def review(
         interaction: discord.Interaction,
         number: int,
         resume_text: str | None = None,

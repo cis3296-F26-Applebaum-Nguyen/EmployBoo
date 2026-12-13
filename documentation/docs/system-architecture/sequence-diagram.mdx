@@ -41,7 +41,7 @@ sequenceDiagram
   Note over V: Buttons expire after 10 minutes
 ```
 
-## /review
+## /info
 
 ```mermaid
 sequenceDiagram
@@ -51,7 +51,7 @@ sequenceDiagram
   participant JR as job_review.py
   participant AI as ai_client.py
   participant F as formatting.py
-  U->>C: /review 3
+  U->>C: /info 3
   C-->>U: "Working on it..."
   Note over C: The review work runs in a separate thread
   C->>RS: get_job(user_id, 3)

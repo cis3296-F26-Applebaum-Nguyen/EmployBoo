@@ -36,7 +36,7 @@ def build_review_message(
     try:
         job = get_job(user_id, number)
     except NoSearchResultsError:
-        return "You haven't searched yet. Use /search first, then /review <number>."
+        return "You haven't searched yet. Use /search first, then /info <number>."
     except InvalidJobNumberError as error:
         return f"Job {error.number} isn't in your list. Pick a number from 1 to {error.total}."
 

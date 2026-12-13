@@ -47,8 +47,8 @@ def test_help_text_lists_usage_and_examples():
         assert entry.summary in text
 
     assert "/search <query>" in text
-    assert "/review <number>" in text
-    assert "/resume_review <number> <resume text>" in text
+    assert "/info <number>" in text
+    assert "/review <number> <resume text>" in text
     assert "/history" in text
     assert "Example:" in text
 

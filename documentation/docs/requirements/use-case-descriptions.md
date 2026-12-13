@@ -64,3 +64,32 @@ sidebar_label: Use-Case Descriptions
 1. New user performs /history
 
 **Outcome: Bot informs user their history is empty, as they have made no searches**
+
+
+## Use Case: Resume Review
+
+**Actor: Discord User**
+
+**Goal: Compare a resume with a job posting**
+
+**Preconditions: Bot installed and online; user has run /search and received numbered job listings**
+
+### Main Flow 
+1. User performs /resume_review
+2. User enters a job number and pastes resume text
+3. Bot compares the resume with the selected job
+
+**Outcome: Bot privately shows matching qualifications, job requirements not found in the resume, and two suggestions**
+
+### Alternative Flow I (PDF Upload)
+1. User performs /resume_review
+2. User enters a job number and uploads a PDF instead of pasting text
+3. Bot extracts the PDF text and compares it with the selected job
+
+**Outcome: Bot privately returns the same review**
+
+### Alternative Flow II (Invalid Input)
+1. User provides no resume, provides both text and a PDF, chooses an invalid job number, or uploads an unsupported PDF
+2. Bot explains the problem
+
+**Outcome: User can correct the input and try again**

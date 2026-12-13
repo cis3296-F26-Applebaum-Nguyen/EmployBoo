@@ -83,3 +83,20 @@ History matching component connects the following:
 - Discord search interface
 ### Testing and Verification
 - Automated and live testing of history matching, result validation, user choices, and fallback behavior
+
+
+## Feature: Resume Review
+### Feature Overview
+The user compares a resume with a job from their latest /search results.
+### Functional Requirements
+- Accept a job number and either pasted resume text or one PDF attachment
+- Extract selectable text from a PDF of 2 MB or less
+- Return matching qualifications, requirements not found in the resume, and two suggestions
+- Explain invalid job numbers, missing or duplicate resume inputs, and unsupported PDFs
+### Non-Functional Requirements
+- Send the review as a private Discord reply
+- Do not save the resume in the bot's job history database
+### Design and Architecture
+The Discord command passes the input to commands.py. For PDF uploads, resume_pdf.py extracts the text. resume_review.py compares that text with the selected job using the AI service.
+### Testing and Verification
+Automated tests cover pasted text, the PDF upload path, PDF text extraction, blank PDFs, and the file size limit.

@@ -35,7 +35,7 @@ def default_providers(
                  os.getenv("GROQ_MODEL", "Qwen/Qwen3.8-27B")),
         Provider("gemini", "https://generativelanguage.googleapis.com/v1beta/openai/",
                  os.getenv("GEMINI_API_KEY"),
-                 os.getenv("AI_MODEL", "gemma-4-26b-a4b-it")),
+                 os.getenv("AI_MODEL", "gemini-3.5-flash-lite")),
         Provider("openrouter", "https://openrouter.ai/api/v1",
                  os.getenv("OPENROUTER_API_KEY"),
                  os.getenv("OPENROUTER_MODEL", "liquid/lfm-3-1.7b:free"))

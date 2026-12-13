@@ -93,7 +93,7 @@ def test_long_review_is_truncated_to_discord_limit():
     assert len(message) <= 2000
 
 
-# --- /search saves results so /review can find them ---
+# --- /search saves results so /info can find them ---
 
 def test_search_then_review_finds_saved_job():
     search_interaction = MagicMock()

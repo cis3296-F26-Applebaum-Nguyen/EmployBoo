@@ -29,7 +29,7 @@ def build_job_embed(job: JobPosting, number: int, total: int) -> discord.Embed:
     link = f"[Open job]({job.url})" if job.url else "Not available"
     embed.add_field(name="Link", value=link, inline=False)
 
-    embed.set_footer(text=f"Job {number}/{total} • /review {number} for an AI review")
+    embed.set_footer(text=f"Job {number}/{total} • /info {number} for AI info")
     return embed
 
 

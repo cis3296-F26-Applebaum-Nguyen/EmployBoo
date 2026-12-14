@@ -29,7 +29,7 @@ Flow:
 
 1. Slash command: the Discord bot receives the command and immediately acknowledges it.
 
-2. Parsing (AI call): JSON format, for example {"search_term": "software engineer", "location": "Florida", "min_salary": 50000, "skills": ["Azure", "AWS", "Python", "C"]}. The code validates the JSON before continuing.
+2. Parsing (AI call): JSON format, for example `{"search_term": "software engineer", "location": "Florida", "min_salary": 50000, "skills": ["Azure", "AWS", "Python", "C"]}.` The code validates the JSON before continuing.
 
 3. Retrieval/Scraping: the coordinator passes the parsed fields to JobSpy, an open-source Python library that scrapes several job boards.
 

@@ -18,6 +18,11 @@ sidebar_label: System Overview
 - Retrieving history instead of search consumes no external API request
 - Users can only view/access their own search history
 
+## Review
+- Purpose: Allows user to have the bot review the user's resume by comparing it with a job from the search list to determine if they meet requirements
+- Ai returns how well the user matches with the job by listing stuff they have on the resume
+- Otherwise lists missing requirements and adds suggestions on what to add to the user's resume
+
 ## AI Fall-back Chain
 - Purpose: If the current AI has too much traffic it switches to the next one in the chain allowing for faster querying during high traffic for AIs
 - Additionally gives the users some more external API usage (tokens)

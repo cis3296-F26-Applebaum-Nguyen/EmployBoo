@@ -8,7 +8,7 @@ commands the bot actually registers.
 from dataclasses import dataclass
 
 HELP_HEADER = (
-    "## Employmentinator Help\n"
+    "## EmployBoo Help\n"
     "-# Search job boards, review matches, and revisit past searches."
 )
 

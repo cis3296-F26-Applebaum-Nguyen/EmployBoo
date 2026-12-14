@@ -78,7 +78,7 @@ class JobListView(discord.ui.LayoutView):
         container = discord.ui.Container(accent_color=ACCENT_COLOR)
 
         count = len(self.jobs)
-        header = "## Employmentinator\n"
+        header = "## EmployBoo\n"
         if self.query:
             header += f"Results for **{shorten(self.query, 200)}**\n"
         header += f"-# {count} job{'s' if count != 1 else ''} found"

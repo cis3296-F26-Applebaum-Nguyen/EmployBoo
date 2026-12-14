@@ -75,7 +75,7 @@ def test_help_handler_sends_an_ephemeral_card():
         for item in kwargs["view"].walk_children()
         if hasattr(item, "content")
     )
-    assert "Employmentinator Help" in text
+    assert "EmployBoo Help" in text
     assert "/search <query>" in text
 
 

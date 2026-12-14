@@ -1,4 +1,4 @@
-"""Starts Employmentinator and connects bot and core components."""
+"""Starts EmployBoo and connects bot and core components."""
 
 import logging
 import sys

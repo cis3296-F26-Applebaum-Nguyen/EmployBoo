@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 
 sidebar_label: System Block Diagram
 ---
 
